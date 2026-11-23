@@ -827,6 +827,208 @@ const GHLAlreadyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => 
   </Modal>
 );
 
+// Pop-up da Black Friday: só aparece a partir de BF_INICIO (horário de Brasília) e até BF_FIM.
+// Abre uma vez por visita. Para testar antes da data: htclube.com/?bf=1
+// Datas oficiais da HighLevel (iguais ao blackfriday.htclube.com): 23/11 13h até 07/12 4h59.
+const BF_INICIO = new Date('2026-11-23T13:00:00-03:00');
+const BF_FIM = new Date('2026-12-07T05:00:00-03:00');
+const BF_URL = 'https://blackfriday.htclube.com';
+const BF_VISTO = 'htc-bf-popup-visto';
+
+const BlackFridayModal = () => {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let teste = false;
+    try {
+      teste = new URLSearchParams(window.location.search).get('bf') === '1';
+    } catch {}
+    const agora = new Date();
+    if (!teste && (agora < BF_INICIO || agora >= BF_FIM)) return;
+    try {
+      if (!teste && sessionStorage.getItem(BF_VISTO)) return;
+    } catch {}
+    const t = window.setTimeout(() => setOpen(true), 1200);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    try {
+      sessionStorage.setItem(BF_VISTO, '1');
+    } catch {}
+  };
+
+  return (
+    <Modal open={open} onClose={close} z="z-[140]" className="max-w-[520px] bf-panel">
+      <div className="relative p-7 md:p-9 flex flex-col items-center text-center gap-4 overflow-y-auto overflow-x-hidden">
+        <div className="bf-glow" aria-hidden="true" />
+        <button onClick={close} className="modal-close absolute top-4 right-4 z-10" aria-label="Fechar">
+          <X className="w-5 h-5" />
+        </button>
+        <span className="tag tag--solid bf-pulse relative">Até 6 de dezembro</span>
+        <p className="bf-title relative"><span aria-hidden="true">🔥</span> Black Friday <span aria-hidden="true">🔥</span></p>
+        <p className="bf-off relative" aria-label="50% OFF">
+          50<span className="bf-off__pct">%</span> <span className="bf-off__word">OFF</span>
+        </p>
+        <h3 className="h3 relative !text-[clamp(1.2rem,3.6vw,1.6rem)]">
+          A Black Friday do HighLevel <span className="hl">já começou</span>
+        </h3>
+        <p className="text-muted text-sm md:text-base font-light leading-relaxed max-w-[38ch] relative">
+          As condições mais baixas do ano para entrar no High Ticket Clube.
+        </p>
+        <a
+          href={BF_URL}
+          onClick={close}
+          className="btn btn--primary btn--lg btn--block mt-2 relative"
+        >
+          <span>Quero 50% OFF</span> <ExternalLink className="w-4 h-4 flex-none" />
+        </a>
+        <button onClick={close} className="text-dim text-xs hover:text-muted transition-colors relative">
+          Agora não
+        </button>
+      </div>
+    </Modal>
+  );
+};
+
+// Seção da Black Friday: mesmos números do blackfriday.htclube.com.
+const bfPlanos = [
+  { nome: 'Starter', de: '97', por: '48,50', economia: '145,50', desc: 'Para começar: CRM, funis, workflows, agenda e conversas, com até 3 subcontas.' },
+  { nome: 'Unlimited', de: '297', por: '148,50', economia: '445,50', desc: 'Para agência: subcontas ilimitadas, whitelabel e acesso à API.' },
+  { nome: 'Founder', de: '497', por: '297', economia: '600', desc: 'O plano mais completo: modo SaaS e as ferramentas novas que só ele tem.', destaque: true }
+];
+
+const bfFases = [
+  { nome: 'Black Friday Week', quando: '23/11 a 30/11' },
+  { nome: 'Cyber Week', quando: '30/11 a 06/12' }
+];
+
+// Contagem regressiva só no navegador (a página é pré-renderizada; no servidor mostra "--").
+const BfCountdown = () => {
+  const [agora, setAgora] = useState<number | null>(null);
+  useEffect(() => {
+    setAgora(Date.now());
+    const t = window.setInterval(() => setAgora(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const antes = agora !== null && agora < BF_INICIO.getTime();
+  const alvo = antes ? BF_INICIO.getTime() : BF_FIM.getTime();
+  const resta = agora === null ? null : Math.max(0, alvo - agora);
+  const partes = [
+    { r: 'Dias', v: resta === null ? null : Math.floor(resta / 864e5) },
+    { r: 'Horas', v: resta === null ? null : Math.floor(resta / 36e5) % 24 },
+    { r: 'Min', v: resta === null ? null : Math.floor(resta / 6e4) % 60 },
+    { r: 'Seg', v: resta === null ? null : Math.floor(resta / 1e3) % 60 }
+  ];
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <span className="tag">{antes ? 'A Black Friday começa em' : 'A Black Friday termina em'}</span>
+      <div className="flex gap-2 md:gap-3">
+        {partes.map((p) => (
+          <div key={p.r} className="bf-count">
+            <span className="bf-count__num">{p.v === null ? '--' : String(p.v).padStart(2, '0')}</span>
+            <span className="bf-count__label">{p.r}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const BlackFridaySection = () => (
+  <section id="black-friday" className="section relative overflow-hidden">
+    <div className="bf-section-glow" aria-hidden="true" />
+    <div className="wrap relative">
+      <div className="text-center mb-10 md:mb-14">
+        <Reveal>
+          <span className="eyebrow">Black Friday GoHighLevel 2026</span>
+        </Reveal>
+        <Reveal delay={80}>
+          <p className="bf-title !text-[clamp(1.4rem,4vw,2.4rem)] mb-2">
+            <span aria-hidden="true">🔥</span> Black Friday <span aria-hidden="true">🔥</span>
+          </p>
+          <h2 className="display h2">
+            O HighLevel com até <span className="hl">50% OFF</span>
+          </h2>
+        </Reveal>
+        <Reveal delay={150}>
+          <p className="lead mx-auto mt-5">
+            De 23 de novembro a 6 de dezembro, a HighLevel dá até 50% off nos 3 primeiros meses. Assinando pelo HTC,
+            você ainda leva a comunidade, as calls e os bônus de quem faz GoHighLevel todo dia.
+          </p>
+        </Reveal>
+        <Reveal delay={220} className="mt-8">
+          <BfCountdown />
+        </Reveal>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-5 md:gap-6 items-stretch">
+        {bfPlanos.map((p, i) => (
+          <Reveal key={p.nome} delay={i * 100} className="h-full">
+            <div className={`card relative h-full p-6 md:p-8 flex flex-col gap-4 ${p.destaque ? 'bf-plan--hot' : ''}`}>
+              {p.destaque && (
+                <span className="tag tag--solid absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap">O mais completo</span>
+              )}
+              <div className="flex items-center justify-between">
+                <h3 className="h3">{p.nome}</h3>
+                <span className="tag tag--pill">-{Math.round((1 - parseFloat(p.por.replace(',', '.')) / parseFloat(p.de)) * 100)}%</span>
+              </div>
+              <div>
+                <p className="text-dim text-sm line-through">de US$ {p.de}/mês</p>
+                <p className="display text-4xl md:text-5xl text-accent leading-none mt-1">
+                  US$ {p.por}<span className="text-base text-muted font-normal">/mês</span>
+                </p>
+                <p className="text-muted text-xs mt-2">nos 3 primeiros meses · economia de US$ {p.economia}</p>
+              </div>
+              <p className="text-muted text-sm font-light leading-relaxed flex-1">{p.desc}</p>
+              <a
+                href={BF_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`btn ${p.destaque ? 'btn--primary' : 'btn--ghost'} btn--lg btn--block`}
+              >
+                <span>Começar no {p.nome}</span> <ExternalLink className="w-4 h-4 flex-none" />
+              </a>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+
+      <Reveal delay={120} className="mt-10 md:mt-12 flex flex-col items-center gap-6 text-center">
+        <div className="flex flex-wrap justify-center gap-3">
+          {bfFases.map((f) => (
+            <span key={f.nome} className="tag tag--pill">
+              {f.nome} · {f.quando}
+            </span>
+          ))}
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+          <a href={BF_URL} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--lg">
+            <span>Quero o desconto da Black</span> <ExternalLink className="w-4 h-4 flex-none" />
+          </a>
+          <a href={`${BF_URL}/#ofertas`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--lg">
+            <span>Já tenho GHL: ver meu upgrade</span>
+          </a>
+        </div>
+        <p className="text-dim text-xs max-w-[60ch]">
+          A HighLevel cobra em dólar. Depois dos 3 meses, segue o valor normal do plano. Uso (SMS, ligações, e-mail e IA paga)
+          é cobrado à parte, como sempre.
+        </p>
+      </Reveal>
+    </div>
+  </section>
+);
+
 const proofImages = [
   { name: "Frederik Ebener", thumb: "/img/prova-1-thumb.webp", img: "/img/prova-1.webp" },
   { name: "Your Fav Agency", thumb: "/img/prova-2-thumb.webp", img: "/img/prova-2.webp" },
@@ -1033,6 +1235,7 @@ export default function App() {
 
         <Navbar />
         <Hero onOpenGHLModal={() => setGhlModalOpen(true)} />
+        <BlackFridaySection />
         <CrmSection />
         <AssetBentoGrid />
         <AuthoritySection />
@@ -1046,6 +1249,9 @@ export default function App() {
 
         {/* Already have GHL Modal */}
         <GHLAlreadyModal isOpen={ghlModalOpen} onClose={() => setGhlModalOpen(false)} />
+
+        {/* Black Friday */}
+        <BlackFridayModal />
 
         {/* Mural Modal */}
         <Modal open={muralOpen} onClose={() => setMuralOpen(false)} className="max-w-7xl h-full">
