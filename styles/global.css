@@ -502,3 +502,9 @@
   text-transform: uppercase;
   color: var(--dim);
 }
+
+/* fundo do hero some na borda de baixo (emenda suave com a seção seguinte) */
+.hero-fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+}

@@ -134,7 +134,8 @@ const Hero = ({ onOpenGHLModal }: { onOpenGHLModal: () => void }) => {
 
   return (
     <section className="relative overflow-hidden min-h-screen flex flex-col justify-center text-center pt-32 pb-28 md:pb-32" onMouseMove={onMove}>
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+      {/* o fundo some perto da borda de baixo, pra a luz do mouse não ficar cortada reta na emenda com a próxima seção */}
+      <div className="absolute inset-0 pointer-events-none hero-fade-bottom" aria-hidden="true">
         <div className="dot-grid hero-grid" />
         <Beams />
         <Rings className="left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 !w-[min(760px,130vw)]" />
