@@ -829,7 +829,7 @@ const GHLAlreadyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => 
 );
 
 // Pop-up da Black Friday: só aparece a partir de BF_INICIO (horário de Brasília) e até BF_FIM.
-// Abre uma vez por visita. Para testar antes da data: htclube.com/?bf=1
+// Abre 15s depois de entrar, uma vez por visita. Para testar antes da data: htclube.com/?bf=1
 // Datas oficiais da HighLevel (iguais ao blackfriday.htclube.com): 23/11 13h até 07/12 4h59.
 const BF_INICIO = new Date('2026-11-23T13:00:00-03:00');
 const BF_FIM = new Date('2026-12-07T05:00:00-03:00');
@@ -849,7 +849,7 @@ const BlackFridayModal = () => {
     try {
       if (!teste && sessionStorage.getItem(BF_VISTO)) return;
     } catch {}
-    const t = window.setTimeout(() => setOpen(true), 1200);
+    const t = window.setTimeout(() => setOpen(true), 15000); // abre 15s depois que a pessoa entra
     return () => window.clearTimeout(t);
   }, []);
 
