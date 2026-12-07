@@ -345,6 +345,8 @@ const AssetBentoGrid = () => (
               <div className="mt-auto overflow-hidden rounded-[14px] border border-line">
                 <img
                   src={item.img}
+                  srcSet={`${item.img.replace('.webp', '-640.webp')} 640w, ${item.img} 1200w`}
+                  sizes="(min-width: 768px) 46vw, calc(100vw - 100px)"
                   alt={item.alt}
                   width={1200}
                   height={675}
@@ -474,7 +476,7 @@ const ArsenalSection = () => (
               <span className="icon-chip mb-6">
                 <item.icon className="w-5 h-5" />
               </span>
-              <h4 className="font-display font-extrabold text-lg tracking-tight mb-2">{item.title}</h4>
+              <h3 className="font-display font-extrabold text-lg tracking-tight mb-2">{item.title}</h3>
               <p className="text-muted text-sm font-light leading-relaxed">{item.desc}</p>
             </SpotlightCard>
           </Reveal>
@@ -697,23 +699,23 @@ const Footer = () => (
       </div>
 
       <div className="flex flex-col gap-5">
-        <h4 className="tag !text-dim">Gabriel Oliveira</h4>
+        <h3 className="tag !text-[#7c7c7c]">Gabriel Oliveira</h3>
         <SocialLink href="https://www.youtube.com/@almanaquedegabriel" icon={Youtube} label="YouTube Gabriel" />
         <SocialLink href="https://www.instagram.com/gabrieloliveira.htc/" icon={Instagram} label="@gabrieloliveira.htc" />
       </div>
 
       <div className="flex flex-col gap-5">
-        <h4 className="tag !text-dim">João Alves</h4>
+        <h3 className="tag !text-[#7c7c7c]">João Alves</h3>
         <SocialLink href="https://www.youtube.com/channel/UCgDiz3CSsxNIu92IYipC8Uw" icon={Youtube} label="YouTube João" />
         <SocialLink href="https://www.instagram.com/joaoalves.ai/" icon={Instagram} label="@joaoalves.ai" />
       </div>
     </div>
 
     <div className="wrap mt-16 pt-8 border-t border-line flex flex-col md:flex-row justify-between items-center gap-5 text-center md:text-left">
-      <div className="text-[0.62rem] text-dim font-semibold uppercase tracking-[0.3em] leading-relaxed">
+      <div className="text-[0.62rem] text-[#7c7c7c] font-semibold uppercase tracking-[0.3em] leading-relaxed">
         © 2026 HIGH TICKET CLUBE. TODOS OS DIREITOS RESERVADOS.
       </div>
-      <div className="flex gap-8 text-[0.62rem] text-dim font-semibold uppercase tracking-[0.2em]">
+      <div className="flex gap-8 text-[0.62rem] text-[#7c7c7c] font-semibold uppercase tracking-[0.2em]">
         <a href="#" className="hover:text-accent transition-colors">Termos de Uso</a>
         <a href="#" className="hover:text-accent transition-colors">Privacidade</a>
       </div>
@@ -857,18 +859,18 @@ const LazyPosterVideo = ({ poster, ...props }: { src: string; poster: string; cl
 // Capas geradas de um frame de cada vídeo (public/depoimentos): sem poster, iOS e alguns navegadores mostram tela preta.
 // focus = enquadramento dos vídeos verticais dentro do card 16:9 (mantém o rosto à vista).
 const proofVideos = [
-  { title: "Thiago Mattos", subtitle: "Estratégia HTC", poster: "/depoimentos/thiago.jpg", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/697a8036f215dab5e858e0db.mp4",
+  { title: "Thiago Mattos", subtitle: "Estratégia HTC", poster: "/depoimentos/thiago.webp", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/697a8036f215dab5e858e0db.mp4",
     // Thiago não está no mural: frase transcrita do próprio vídeo, só limpando as hesitações.
     quote: "Quando eu me deparei com o trabalho de vocês, falei: não vou pagar R$ 5 mil numa mentoria. Não pelo dinheiro, mas pela entrega que vocês têm antes de qualquer coisa. Hoje estou no trial de 30 dias, mas se fosse para contratar direto, não seria problema nenhum, por essa trilha de conhecimento e um onboarding excepcional." },
-  { title: "Ana Carolina", subtitle: "Mercado Imobiliário", poster: "/depoimentos/carol.jpg", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/68793614e8df547974938398.mp4",
+  { title: "Ana Carolina", subtitle: "Mercado Imobiliário", poster: "/depoimentos/carol.webp", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/68793614e8df547974938398.mp4",
     quote: "Com o GHL, a entrega da minha agência virou um simples ctrl c + ctrl v. O que antes levava dias para implementar para um cliente, hoje levo apenas horas." },
-  { title: "Pietro", subtitle: "Agência para Clínicas", poster: "/depoimentos/pietro.jpg", focus: "50% 18%", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/687937136ccf56fee2a8f3ee.mp4",
+  { title: "Pietro", subtitle: "Agência para Clínicas", poster: "/depoimentos/pietro.webp", focus: "50% 18%", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/687937136ccf56fee2a8f3ee.mp4",
     quote: "Dividimos nossa agência em “antes do GHL” e “depois do GHL”, pois nossa entrega melhorou em 1000%. O GHL veio para revolucionar o mercado de agências, aumentando o LTV através de uma entrega excepcional." },
-  { title: "Lucas Alves", subtitle: "Agência para Advocacias", poster: "/depoimentos/lucas.jpg", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/687937a202da4799be447450.mp4",
+  { title: "Lucas Alves", subtitle: "Agência para Advocacias", poster: "/depoimentos/lucas.webp", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/687937a202da4799be447450.mp4",
     quote: "Compramos cursos e mentorias sobre o GHL, e não encontramos nada no Brasil que se compare ao High Ticket Clube. Ninguém ensina e domina a ferramenta tão bem quanto eles." },
-  { title: "Jones Medrado", subtitle: "Resultado Elite", poster: "/depoimentos/jones.jpg", focus: "50% 30%", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/6879359502da47bdbe447226.mp4",
+  { title: "Jones Medrado", subtitle: "Resultado Elite", poster: "/depoimentos/jones.webp", focus: "50% 30%", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/6879359502da47bdbe447226.mp4",
     quote: "Hoje, o GHL é nossa principal ferramenta. Já temos clientes rodando ela e o feedback tem sido ótimo. A galera está curtindo muito, principalmente pelo fato de nos posicionarmos como uma empresa de tecnologia que também fornece o software." },
-  { title: "Luan Alves", subtitle: "Membro HTC", poster: "/depoimentos/luan.jpg", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/68792a702035ba567e93b456.mp4",
+  { title: "Luan Alves", subtitle: "Membro HTC", poster: "/depoimentos/luan.webp", url: "https://storage.googleapis.com/msgsndr/CNK54gfLcK1jQllAu8Xm/media/68792a702035ba567e93b456.mp4",
     quote: "Antes eu usava várias ferramentas e hoje eu faço tudo dentro do GoHighLevel. O cara que tem agência, ou ele tem 10 ferramentas, ou ele tem o GoHighLevel. Quanto à comunidade, mesmo que tivesse custo, ainda valeria a pena, mas a pessoa nem tem custo, só vai pagar a ferramenta… então todo mundo ganha, ninguém sai perdendo. Não tem porque não, não tem riscos!" }
 ] as { title: string; subtitle: string; poster: string; url: string; quote?: string; focus?: string }[];
 
@@ -946,7 +948,7 @@ const SocialProof = ({ onOpenMural, onSelectImage }: { onOpenMural: () => void; 
                 )}
                 <figcaption className="mt-auto">
                   <p className="tag mb-1">{item.subtitle}</p>
-                  <h4 className="font-display font-extrabold text-lg tracking-tight">{item.title}</h4>
+                  <h3 className="font-display font-extrabold text-lg tracking-tight">{item.title}</h3>
                 </figcaption>
               </div>
             </figure>
@@ -989,7 +991,7 @@ const PlugPlay = () => (
               style={{ '--i': i, '--n': plugPlay.length } as CSSProperties}
             >
               <item.icon className="w-7 h-7 md:w-8 md:h-8" />
-              <h5 className="font-semibold text-xs md:text-sm">{item.label}</h5>
+              <h3 className="font-semibold text-xs md:text-sm">{item.label}</h3>
             </div>
           ))}
         </div>
@@ -1026,23 +1028,25 @@ export default function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="never">
+    <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen w-full bg-bg text-white" style={{ overflowX: 'clip' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
         <ScrollProgress />
         <div className="grain" aria-hidden="true" />
 
         <Navbar />
-        <Hero onOpenGHLModal={() => setGhlModalOpen(true)} />
-        <CrmSection />
-        <AssetBentoGrid />
-        <AuthoritySection />
-        <TwoStepProcess />
-        <ArsenalSection />
-        <SocialProof onOpenMural={() => setMuralOpen(true)} onSelectImage={setSelectedImage} />
-        <OfferStack />
-        <PlugPlay />
-        <FAQ />
+        <main>
+          <Hero onOpenGHLModal={() => setGhlModalOpen(true)} />
+          <CrmSection />
+          <AssetBentoGrid />
+          <AuthoritySection />
+          <TwoStepProcess />
+          <ArsenalSection />
+          <SocialProof onOpenMural={() => setMuralOpen(true)} onSelectImage={setSelectedImage} />
+          <OfferStack />
+          <PlugPlay />
+          <FAQ />
+        </main>
         <Footer />
 
         {/* Already have GHL Modal */}

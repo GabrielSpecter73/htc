@@ -14,15 +14,17 @@
     <meta property="og:site_name" content="High Ticket Clube">
     <meta property="og:title" content="High Ticket Clube | 30 Dias Grátis GoHighLevel">
     <meta property="og:description" content="O High Ticket Clube dá acesso gratuito de 30 dias ao GoHighLevel (GHL), com comunidade, suporte e snapshots prontos para agências e donos de negócio de alto ticket.">
-    <meta property="og:image" content="https://htclube.com/logo.png">
+    <meta property="og:image" content="https://htclube.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="High Ticket Clube | 30 Dias Grátis GoHighLevel">
     <meta name="twitter:description" content="O High Ticket Clube dá acesso gratuito de 30 dias ao GoHighLevel (GHL), com comunidade, suporte e snapshots prontos para agências e donos de negócio de alto ticket.">
-    <meta name="twitter:image" content="https://htclube.com/logo.png">
+    <meta name="twitter:image" content="https://htclube.com/og-image.png">
 
-    <link rel="icon" type="image/png" href="/logo.png">
-    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#050505">
 
@@ -31,7 +33,7 @@
     <script>window.__depoisDoLoad=function(f){function go(){setTimeout(f,0)}if(document.readyState==='complete')go();else addEventListener('load',go)};</script>
 
     <!-- Pixel do ChatGPT Ads (OpenAI) -->
-    <script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;w.__depoisDoLoad(function(){var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)})}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"KC2JwQZwYteRBaU9jF6Xxc",debug:true});</script>
+    <script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;w.__depoisDoLoad(function(){var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)})}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"KC2JwQZwYteRBaU9jF6Xxc"});</script>
 
     <!-- Pixel da Meta (HTC Pixel, 09/11/2026): PageView em toda visita e InitiateCheckout no clique do "30 dias grátis".
          Os eventos que as campanhas otimizam (opt-in, CompleteRegistration, StartTrial) continuam saindo do GoHighLevel. -->
@@ -123,14 +125,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", todos);
   else todos();
   window.addEventListener("load", todos);
-  // o React desenha (e redesenha) os botões depois: atualiza o que aparecer
-  var agendado = false;
-  new MutationObserver(function () {
-    if (agendado) return;
-    agendado = true;
-    setTimeout(function () { agendado = false; todos(); }, 50);
-  }).observe(document.documentElement, { childList: true, subtree: true });
-
   ["pointerdown", "click", "auxclick", "contextmenu"].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
       var a = e.target && e.target.closest && e.target.closest("a[href]");
