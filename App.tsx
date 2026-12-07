@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import {
   AnimatePresence,
@@ -40,7 +40,6 @@ import {
   Plus
 } from 'lucide-react';
 import { Button } from './components/Button';
-import { CrmDemo } from './components/CrmDemo';
 import { Reveal } from './components/Reveal';
 import { Rings } from './components/Rings';
 import { Beams } from './fx/Beams';
@@ -230,6 +229,50 @@ const InteractiveHint = ({ hidden }: { hidden: boolean }) => (
   </motion.div>
 );
 
+// A demo do CRM (≈60 kB de JS + 44 ícones) sai do pacote inicial e baixa quando a seção chega perto da tela
+// (ou quando o navegador fica ocioso). Até lá, servidor e navegador desenham a mesma moldura vazia (.crm tem
+// altura fixa), então a hidratação bate e a página não pula.
+const CrmDemo = lazy(() => import('./components/CrmDemo').then((m) => ({ default: m.CrmDemo })));
+const CrmFrame = () => (
+  <div className="glow-behind">
+    <div className="crm" />
+  </div>
+);
+
+const LazyCrmDemo = ({ onInteract }: { onInteract: () => void }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [load, setLoad] = useState(false);
+
+  useEffect(() => {
+    if (load) return;
+    const go = () => setLoad(true);
+    const el = ref.current;
+    const io =
+      el && 'IntersectionObserver' in window
+        ? new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && go(), { rootMargin: '800px 0px' })
+        : null;
+    if (io && el) io.observe(el);
+    else go();
+    const idle = window.setTimeout(go, 4000);
+    return () => {
+      io?.disconnect();
+      window.clearTimeout(idle);
+    };
+  }, [load]);
+
+  return (
+    <div ref={ref}>
+      {load ? (
+        <Suspense fallback={<CrmFrame />}>
+          <CrmDemo onInteract={onInteract} />
+        </Suspense>
+      ) : (
+        <CrmFrame />
+      )}
+    </div>
+  );
+};
+
 const CrmSection = () => {
   const [touched, setTouched] = useState(false);
   return (
@@ -243,7 +286,7 @@ const CrmSection = () => {
         />
         <InteractiveHint hidden={touched} />
         <Reveal>
-          <CrmDemo onInteract={() => setTouched(true)} />
+          <LazyCrmDemo onInteract={() => setTouched(true)} />
         </Reveal>
       </div>
     </section>
