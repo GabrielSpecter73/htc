@@ -6,6 +6,7 @@
 @import "./styles/button.css" layer(components);
 @import "./styles/rings.css" layer(components);
 @import "./styles/crm.css" layer(components);
+@import "./styles/promo.css" layer(components);
 @import "./styles/global.css";
 
 /* Tokens HTC expostos como utilitários do Tailwind (bg-surface, text-accent, font-display...) */

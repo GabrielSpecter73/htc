@@ -1,0 +1,116 @@
+/* Promoções de fim de ano (promos.ts, components/Promo*.tsx). */
+
+/* o index.html marca a página em época de promoção: o topo de sempre não pisca antes do da promoção.
+   Se o script do site não carregar, ele reaparece sozinho em 5s. */
+.promo-boot .hero-padrao {
+  visibility: hidden;
+  animation: promo-reaparece 0s 5s forwards;
+}
+
+@keyframes promo-reaparece {
+  to {
+    visibility: visible;
+  }
+}
+
+/* ---------- contagem regressiva ---------- */
+
+.promo-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 66px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+}
+
+.promo-count__num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-count__label {
+  margin-top: 6px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* ---------- seção de preço ---------- */
+
+.promo-glow,
+.promo-section-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(55% 35% at 50% 40%, rgba(248, 195, 19, 0.13), transparent 70%);
+}
+
+.promo-section-glow {
+  /* some nas bordas de cima e de baixo, pra não marcar a emenda com a seção vizinha */
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 65%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 65%, transparent 100%);
+}
+
+.promo-plan--hot {
+  border-color: rgba(248, 195, 19, 0.55);
+  box-shadow: 0 30px 100px -30px rgba(248, 195, 19, 0.45);
+}
+
+/* ---------- Holiday: chapéu no logo da GHL e neve ---------- */
+
+.promo-hat {
+  position: absolute;
+  z-index: 1;
+  width: 74%;
+  height: auto;
+  top: -27%;
+  right: -17%;
+  transform: rotate(18deg);
+  overflow: visible;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+.promo-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.promo-snow i {
+  position: absolute;
+  top: -8px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #f4f4f4;
+  opacity: 0.45;
+  animation: promo-neve linear infinite;
+}
+
+@keyframes promo-neve {
+  to {
+    transform: translate3d(var(--drift), max(110vh, 1100px), 0);
+  }
+}
+
+@media (max-width: 860px) {
+  .promo-snow i:nth-child(n + 13) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-snow {
+    display: none;
+  }
+}

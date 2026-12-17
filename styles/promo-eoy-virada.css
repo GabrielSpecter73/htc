@@ -1,0 +1,584 @@
+/* Placar split-flap da virada 2026 -> 2027 (components/promo-eoy/virada.tsx).
+   Todas as classes usam o prefixo .eoy-virada para nao colidir com promo-eoy.css. */
+
+@layer components {
+  .eoy-virada {
+    --eoy-virada-w: 58px;
+    --eoy-virada-h: 72px;
+    --eoy-virada-font: 49px;
+    --eoy-virada-gap: 7px;
+    --eoy-virada-radius: 10px;
+    --eoy-virada-ciclo: 6.4s;
+
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 100%;
+    margin-inline: auto;
+    user-select: none;
+  }
+
+  .eoy-virada__placar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .eoy-virada__digitos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--eoy-virada-gap);
+    max-width: 100%;
+  }
+
+  .eoy-virada__tile {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--eoy-virada-w);
+    height: var(--eoy-virada-h);
+    border-radius: var(--eoy-virada-radius);
+    background: #141414;
+    border: 1px solid #282828;
+    box-shadow:
+      0 14px 30px -12px rgba(0, 0, 0, 0.92),
+      0 2px 6px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .eoy-virada__tile--flip {
+    perspective: 240px;
+  }
+
+  /* brilho amarelo discreto atras do ultimo bloco (ativo em 2027) */
+  .eoy-virada__brilho {
+    position: absolute;
+    z-index: 0;
+    inset: -26% -32%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(248, 195, 19, 0.34), rgba(248, 195, 19, 0.08) 54%, transparent 74%);
+    opacity: 0.75;
+  }
+
+  /* aro sutil dourado que acende quando o 7 entra (anima so opacity, na GPU) */
+  .eoy-virada__aro {
+    position: absolute;
+    z-index: 7;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    border: 1px solid rgba(248, 195, 19, 0.5);
+    box-shadow:
+      0 0 22px -6px rgba(248, 195, 19, 0.42),
+      inset 0 1px 0 rgba(248, 195, 19, 0.24);
+    opacity: 0.9;
+  }
+
+  /* metades superior e inferior do split-flap */
+  .eoy-virada__meia {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .eoy-virada__meia--topo {
+    top: 0;
+    border-radius: calc(var(--eoy-virada-radius) - 1px) calc(var(--eoy-virada-radius) - 1px) 0 0;
+    background: linear-gradient(180deg, #1d1d1d 0%, #151515 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  .eoy-virada__meia--base {
+    bottom: 0;
+    border-radius: 0 0 calc(var(--eoy-virada-radius) - 1px) calc(var(--eoy-virada-radius) - 1px);
+    background: linear-gradient(180deg, #111111 0%, #171717 100%);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .eoy-virada__num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 200%;
+    font-family: var(--font-display, 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif);
+    font-weight: 800;
+    font-size: var(--eoy-virada-font);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    color: #f4f4f4;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+
+  .eoy-virada__meia--base .eoy-virada__num {
+    transform: translateY(-50%);
+  }
+
+  .eoy-virada__num--ouro {
+    color: var(--accent, #f8c313);
+    text-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.65),
+      0 0 22px rgba(248, 195, 19, 0.34);
+  }
+
+  /* linha do meio do flap + pinos laterais sutis do eixo */
+  .eoy-virada__eixo {
+    position: absolute;
+    z-index: 6;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    transform: translateY(-50%);
+    background: #060606;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+    pointer-events: none;
+  }
+
+  .eoy-virada__eixo::before,
+  .eoy-virada__eixo::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 3px;
+    height: 8px;
+    transform: translateY(-50%);
+    background: #2b2b2b;
+    border-radius: 1px;
+    box-shadow: 0 0 0 1px #060606;
+  }
+
+  .eoy-virada__eixo::before {
+    left: 2px;
+  }
+
+  .eoy-virada__eixo::after {
+    right: 2px;
+  }
+
+  /* camadas do digito que vira: por padrao (e em reduced-motion) mostra 2027 parado */
+  .eoy-virada__base-6 {
+    z-index: 1;
+  }
+
+  .eoy-virada__base-7 {
+    z-index: 2;
+    opacity: 1;
+  }
+
+  .eoy-virada__sombra-base {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50%;
+    border-radius: 0 0 calc(var(--eoy-virada-radius) - 1px) calc(var(--eoy-virada-radius) - 1px);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.2) 100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .eoy-virada__aba {
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .eoy-virada__aba::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .eoy-virada__aba--6-topo,
+  .eoy-virada__aba--7-topo {
+    transform-origin: 50% 100%;
+  }
+
+  .eoy-virada__aba--6-topo::after,
+  .eoy-virada__aba--7-topo::after {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.78) 100%);
+  }
+
+  .eoy-virada__aba--7-base,
+  .eoy-virada__aba--6-base {
+    transform-origin: 50% 0%;
+  }
+
+  .eoy-virada__aba--7-base::after,
+  .eoy-virada__aba--6-base::after {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.14) 100%);
+  }
+
+  /* legenda discreta abaixo do placar */
+  .eoy-virada__legenda {
+    margin: 4px 0 0;
+    font-family: var(--font-body, 'Sora', 'Sora Fallback', system-ui, sans-serif);
+    font-size: 0.625rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted, #afafaf);
+    text-align: center;
+  }
+
+  .eoy-virada__destaque {
+    font-weight: 600;
+    color: var(--accent, #f8c313);
+  }
+
+  /* opt-in ao movimento: sem reduced-motion roda o loop 2026 -> 2027 -> 2026 */
+  @media (prefers-reduced-motion: no-preference) {
+    .eoy-virada__tile--flip .eoy-virada__base-7,
+    .eoy-virada__tile--flip .eoy-virada__aba {
+      will-change: transform, opacity;
+    }
+
+    .eoy-virada__base-7.eoy-virada__meia--topo {
+      animation: eoy-virada-base-top-7 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__base-7.eoy-virada__meia--base {
+      animation: eoy-virada-base-bot-7 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aba--6-topo {
+      animation: eoy-virada-top-6 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aba--6-topo::after {
+      animation: eoy-virada-sombra-top-6 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aba--7-base {
+      animation: eoy-virada-bot-7 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aba--7-base::after {
+      animation: eoy-virada-sombra-bot-7 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aba--7-topo {
+      animation: eoy-virada-top-7 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aba--7-topo::after {
+      animation: eoy-virada-sombra-top-7 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aba--6-base {
+      animation: eoy-virada-bot-6 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aba--6-base::after {
+      animation: eoy-virada-sombra-bot-6 var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__sombra-base {
+      animation: eoy-virada-sombra-queda var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__brilho {
+      animation: eoy-virada-brilho var(--eoy-virada-ciclo) linear infinite;
+    }
+
+    .eoy-virada__aro {
+      animation: eoy-virada-aro var(--eoy-virada-ciclo) linear infinite;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .eoy-virada {
+      --eoy-virada-w: 84px;
+      --eoy-virada-h: 110px;
+      --eoy-virada-font: 74px;
+      --eoy-virada-gap: 10px;
+      --eoy-virada-radius: 13px;
+    }
+
+    .eoy-virada__tile--flip {
+      perspective: 340px;
+    }
+
+    .eoy-virada__eixo::before,
+    .eoy-virada__eixo::after {
+      width: 3px;
+      height: 10px;
+    }
+
+    .eoy-virada__eixo::before {
+      left: 3px;
+    }
+
+    .eoy-virada__eixo::after {
+      right: 3px;
+    }
+
+    .eoy-virada__legenda {
+      margin-top: 7px;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+    }
+  }
+}
+
+/* ---------- keyframes do ciclo 6 -> 7 -> 6 (6.4s) ---------- */
+
+@keyframes eoy-virada-base-top-7 {
+  0%,
+  34.4% {
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  34.5%,
+  82.4% {
+    opacity: 1;
+    animation-timing-function: step-end;
+  }
+  82.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes eoy-virada-base-bot-7 {
+  0%,
+  46.9% {
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  47%,
+  94.9% {
+    opacity: 1;
+    animation-timing-function: step-end;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ida: 6 cai (35% -> 40.5%) e 7 desce (40.5% -> 46.5%) */
+@keyframes eoy-virada-top-6 {
+  0%,
+  33.9% {
+    opacity: 0;
+    transform: rotateX(0deg);
+    animation-timing-function: step-end;
+  }
+  34%,
+  35% {
+    opacity: 1;
+    transform: rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.85, 0.45);
+  }
+  40.5% {
+    opacity: 1;
+    transform: rotateX(-90deg);
+    animation-timing-function: step-end;
+  }
+  40.6%,
+  100% {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes eoy-virada-bot-7 {
+  0%,
+  40.4% {
+    opacity: 0;
+    transform: rotateX(90deg);
+    animation-timing-function: step-end;
+  }
+  40.5% {
+    opacity: 1;
+    transform: rotateX(90deg);
+    animation-timing-function: cubic-bezier(0.22, 0.65, 0.36, 1);
+  }
+  46.5%,
+  48% {
+    opacity: 1;
+    transform: rotateX(0deg);
+    animation-timing-function: step-end;
+  }
+  48.1%,
+  100% {
+    opacity: 0;
+    transform: rotateX(0deg);
+  }
+}
+
+/* volta: 7 cai (83% -> 88.5%) e 6 desce (88.5% -> 94.5%) */
+@keyframes eoy-virada-top-7 {
+  0%,
+  81.9% {
+    opacity: 0;
+    transform: rotateX(0deg);
+    animation-timing-function: step-end;
+  }
+  82%,
+  83% {
+    opacity: 1;
+    transform: rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.85, 0.45);
+  }
+  88.5% {
+    opacity: 1;
+    transform: rotateX(-90deg);
+    animation-timing-function: step-end;
+  }
+  88.6%,
+  100% {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes eoy-virada-bot-6 {
+  0%,
+  88.4% {
+    opacity: 0;
+    transform: rotateX(90deg);
+    animation-timing-function: step-end;
+  }
+  88.5% {
+    opacity: 1;
+    transform: rotateX(90deg);
+    animation-timing-function: cubic-bezier(0.22, 0.65, 0.36, 1);
+  }
+  94.5%,
+  96% {
+    opacity: 1;
+    transform: rotateX(0deg);
+    animation-timing-function: step-end;
+  }
+  96.1%,
+  100% {
+    opacity: 0;
+    transform: rotateX(0deg);
+  }
+}
+
+/* sombras fisicas nas abas durante o giro */
+@keyframes eoy-virada-sombra-top-6 {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  40.5% {
+    opacity: 0.85;
+  }
+  40.6%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes eoy-virada-sombra-bot-7 {
+  0%,
+  40.5% {
+    opacity: 0.7;
+  }
+  46.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes eoy-virada-sombra-top-7 {
+  0%,
+  83% {
+    opacity: 0;
+  }
+  88.5% {
+    opacity: 0.85;
+  }
+  88.6%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes eoy-virada-sombra-bot-6 {
+  0%,
+  88.5% {
+    opacity: 0.7;
+  }
+  94.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes eoy-virada-sombra-queda {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  40.5% {
+    opacity: 0.65;
+  }
+  46.5%,
+  83% {
+    opacity: 0;
+  }
+  88.5% {
+    opacity: 0.65;
+  }
+  94.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* brilho amarelo discreto ao virar para 7 */
+@keyframes eoy-virada-brilho {
+  0%,
+  36% {
+    opacity: 0;
+  }
+  43% {
+    opacity: 0.72;
+  }
+  48% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.82;
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes eoy-virada-aro {
+  0%,
+  37% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
+}

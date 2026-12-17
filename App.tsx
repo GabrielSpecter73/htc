@@ -46,6 +46,10 @@ import { Beams } from './fx/Beams';
 import { BlurText } from './fx/BlurText';
 import { ScrollProgress } from './fx/ScrollProgress';
 import { SpotlightCard } from './fx/SpotlightCard';
+import { PromoHero } from './components/PromoHero';
+import { PromoPricing } from './components/PromoPricing';
+import { PromoPopup } from './components/PromoPopup';
+import { usePromo } from './promos';
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
 
@@ -132,7 +136,7 @@ const Hero = ({ onOpenGHLModal }: { onOpenGHLModal: () => void }) => {
   };
 
   return (
-    <section className="relative overflow-hidden min-h-screen flex flex-col justify-center text-center pt-32 pb-28 md:pb-32" onMouseMove={onMove}>
+    <section className="hero-padrao relative overflow-hidden min-h-screen flex flex-col justify-center text-center pt-32 pb-28 md:pb-32" onMouseMove={onMove}>
       {/* o fundo some perto da borda de baixo, pra a luz do mouse não ficar cortada reta na emenda com a próxima seção */}
       <div className="absolute inset-0 pointer-events-none hero-fade-bottom" aria-hidden="true">
         <div className="dot-grid hero-grid" />
@@ -1047,6 +1051,7 @@ export default function App() {
   const [muralOpen, setMuralOpen] = useState(false);
   const [ghlModalOpen, setGhlModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const promo = usePromo(); // promoção de fim de ano vigente (promos.ts); null = site de sempre
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1079,7 +1084,14 @@ export default function App() {
 
         <Navbar />
         <main>
-          <Hero onOpenGHLModal={() => setGhlModalOpen(true)} />
+          {promo ? (
+            <>
+              <PromoHero key={promo.id} promo={promo} onOpenGHLModal={() => setGhlModalOpen(true)} />
+              <PromoPricing promo={promo} onOpenGHLModal={() => setGhlModalOpen(true)} />
+            </>
+          ) : (
+            <Hero onOpenGHLModal={() => setGhlModalOpen(true)} />
+          )}
           <CrmSection />
           <AssetBentoGrid />
           <AuthoritySection />
@@ -1094,6 +1106,8 @@ export default function App() {
 
         {/* Already have GHL Modal */}
         <GHLAlreadyModal isOpen={ghlModalOpen} onClose={() => setGhlModalOpen(false)} />
+
+        <PromoPopup promo={promo} Modal={Modal} />
 
         {/* Mural Modal */}
         <Modal open={muralOpen} onClose={() => setMuralOpen(false)} className="max-w-7xl h-full">

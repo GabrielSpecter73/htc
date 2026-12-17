@@ -28,6 +28,9 @@
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#050505">
 
+    <!-- Promoções de fim de ano (promos.ts, 21/12 a 04/01): não mostra o topo de sempre antes do da promoção -->
+    <script>(function(){var t=Date.now();if(/[?&]promo=(holiday|eoy|newyear)(&|$)/.test(location.search)||(t>=Date.parse('2026-12-21T00:00:00-03:00')&&t<Date.parse('2027-01-05T00:00:00-03:00')))document.documentElement.classList.add('promo-boot')})()</script>
+
     <!-- Pixels: os eventos entram na fila na hora, mas os scripts (Meta ~114 kB, OpenAI, TikTok) só baixam
          depois que a página termina de carregar, para não disputar banda com o topo da página no celular. -->
     <script>window.__depoisDoLoad=function(f){function go(){setTimeout(f,0)}if(document.readyState==='complete')go();else addEventListener('load',go)};</script>
@@ -67,6 +70,7 @@
 // No clique:
 //  - link de afiliado do GHL (gohighlevel.com/high-ticket-clube*): leva tudo, e o fp_sid vira o código da peça
 //    (fp_sid da visita, senão utm_content, senão "homehtc") pro FirstPromoter mostrar de qual vídeo/anúncio veio;
+//    exceção: link de promoção (fp_sid holiday26, eoy26, newyear27) mantém o fp_sid dele;
 //  - páginas do HTC no GHL (lp.htclube.com, agenda): levam os UTMs e os ids de clique.
 // Visita sem nada: utm_source=htclube, utm_medium=site, utm_campaign=home, utm_content=homehtc.
 (function () {
@@ -115,7 +119,10 @@
     UTMS.concat(CLIQUES).forEach(function (k) {
       if (dados[k]) url.searchParams.set(k, dados[k]);
     });
-    if (afiliado) url.searchParams.set("fp_sid", codigo);
+    var promo = /^(holiday|eoy|newyear)\d{2}$/.test(url.searchParams.get("fp_sid") || "");
+    if (afiliado && !promo) url.searchParams.set("fp_sid", codigo);
+    // no link de promoção, o código da peça que trouxe a visita segue no utm_content
+    if (promo && salvo.fp_sid && !salvo.utm_content) url.searchParams.set("utm_content", salvo.fp_sid);
     if (link.href !== url.toString()) link.href = url.toString();
   }
   function todos() {
