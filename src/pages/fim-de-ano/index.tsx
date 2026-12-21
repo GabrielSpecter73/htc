@@ -76,6 +76,7 @@ export default function EoyPage() {
       />
 
       <ArsenalSection
+        hide={['Desafio 14 Dias', 'PPL Blueprint']}
         eyebrow="O que segue com você"
         parts={[{ text: 'Uma plataforma para' }, { text: 'o próximo capítulo.', hl: true }]}
         lead="Além do GoHighLevel, você leva a comunidade e os recursos do High Ticket Clube, sem pagar a mais por isso."

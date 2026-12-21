@@ -78,6 +78,7 @@ export default function NewYearPage() {
       />
 
       <ArsenalSection
+        hide={['Desafio 14 Dias', 'PPL Blueprint']}
         eyebrow="O que o assinante ganha"
         parts={[{ text: 'Entre pelo HTC e comece o ano' }, { text: 'com estrutura pronta.', hl: true }]}
         lead="Além do GoHighLevel, você entra na comunidade com calls, templates e suporte de quem opera a ferramenta todo dia."

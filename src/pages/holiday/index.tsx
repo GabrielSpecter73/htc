@@ -86,6 +86,7 @@ export default function HolidayPage() {
       />
 
       <ArsenalSection
+        hide={['Desafio 14 Dias', 'PPL Blueprint']}
         eyebrow="O que o assinante ganha"
         parts={[{ text: 'Assinou pelo HTC,' }, { text: 'leva tudo isso junto.', hl: true }]}
         lead="Além do GoHighLevel, você entra na comunidade de quem usa a ferramenta todo dia, sem pagar a mais por isso."

@@ -103,19 +103,30 @@ const arsenal = [
 export const ArsenalSection = ({
   eyebrow = 'Arsenal',
   parts = [{ text: 'O Arsenal' }, { text: 'da Elite', hl: true }],
-  lead = 'Não é apenas uma ferramenta. É o caminho completo para criar uma agência inabalável.'
+  lead = 'Não é apenas uma ferramenta. É o caminho completo para criar uma agência inabalável.',
+  hide = []
 }: {
   eyebrow?: string;
   parts?: TitlePart[];
   lead?: string;
-}) => (
+  hide?: string[];
+}) => {
+  const items = arsenal.filter((item) => !hide.includes(item.title));
+  // card que sobra sozinho na última linha fica no meio (2 colunas no tablet, 3 no computador)
+  const lone = (i: number) => {
+    const last = i === items.length - 1;
+    const sm = last && items.length % 2 === 1 ? 'sm:col-span-2 sm:w-[calc(50%-10px)] sm:mx-auto lg:w-auto lg:mx-0 lg:col-span-1' : '';
+    const lg = last && items.length % 3 === 1 ? 'lg:col-start-2' : '';
+    return `${sm} ${lg}`;
+  };
+  return (
   <section id="arsenal" className="section">
     <div className="wrap">
       <SectionHead eyebrow={eyebrow} parts={parts} lead={lead} />
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {arsenal.map((item, i) => (
-          <Reveal key={item.title} delay={(i % 3) * 80} className="h-full">
+        {items.map((item, i) => (
+          <Reveal key={item.title} delay={(i % 3) * 80} className={`h-full ${lone(i)}`}>
             <SpotlightCard className="group h-full p-7">
               <span className="icon-chip mb-6">
                 <item.icon className="w-5 h-5" />
@@ -128,7 +139,8 @@ export const ArsenalSection = ({
       </div>
     </div>
   </section>
-);
+  );
+};
 
 // Acordeão de perguntas (usado no FAQ da home e das páginas de promoção).
 export const FaqList = ({ questions }: { questions: { q: string; a: ReactNode }[] }) => {
