@@ -15,7 +15,7 @@ if (!serverEntry) {
   throw new Error(`Não encontrei o bundle SSR em ${serverDir}`);
 }
 
-const { render, routes } = await import(pathToFileURL(path.join(serverDir, serverEntry)).href);
+const { render, routes, promoWindow } = await import(pathToFileURL(path.join(serverDir, serverEntry)).href);
 const appHtml = render();
 
 const template = fs.readFileSync(distIndexPath, 'utf-8');
@@ -32,10 +32,17 @@ const bundleSrc = template.match(moduleTag)?.[1];
 if (!bundleSrc) {
   throw new Error('Não encontrei o <script type="module"> do bundle em dist/index.html.');
 }
-const loader =
-  `<script>requestAnimationFrame(function(){requestAnimationFrame(function(){var s=document.createElement('script');` +
-  `s.type='module';s.crossOrigin='anonymous';s.src='${bundleSrc}';document.head.appendChild(s)})})</script>`;
-const withLoader = template.replace(moduleTag, () => loader);
+// Na raiz, durante as promoções, a página vira a da promoção do dia (index.tsx). Este script esconde a home
+// pré-renderizada enquanto a promoção carrega (sem piscar a home) e baixa o bundle na hora, sem esperar o
+// primeiro quadro. Se algo falhar, a home volta a aparecer em 4 s.
+const promoBoot =
+  `<style>.promo-boot #root{visibility:hidden}</style><script>!function(d,l){var t=Date.now(),q=new URLSearchParams(l.search);` +
+  `if((l.pathname==='/'||l.pathname==='/index.html')&&!q.has('home')&&(q.has('promo')||(t>=${promoWindow.start}&&t<${promoWindow.end}))){` +
+  `d.documentElement.classList.add('promo-boot');window.__promoBoot=1;setTimeout(function(){d.documentElement.classList.remove('promo-boot')},4000)}}(document,location)</script>`;
+const fastLoader =
+  `<script>(function(){function go(){var s=document.createElement('script');s.type='module';s.crossOrigin='anonymous';s.src='${bundleSrc}';document.head.appendChild(s)}` +
+  `if(window.__promoBoot)go();else requestAnimationFrame(function(){requestAnimationFrame(go)})})()</script>`;
+const withLoader = template.replace(moduleTag, () => fastLoader).replace('<head>', () => '<head>' + promoBoot);
 
 fs.writeFileSync(distIndexPath, withLoader.replace(ROOT, () => `<div id="root">${appHtml}</div>`));
 console.log(`Pré-renderização concluída (${appHtml.length} caracteres injetados em dist/index.html).`);

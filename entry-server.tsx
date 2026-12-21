@@ -12,6 +12,13 @@ const pages = {
   [promos.newyear.path]: { Page: NewYearPage, seo: shareSeo(promos.newyear) },
 };
 
+// Janela em que a raiz mostra uma promoção (do início da primeira ao fim da última), para o script do <head>.
+const all = Object.values(promos);
+export const promoWindow = {
+  start: Math.min(...all.map((p) => Date.parse(p.start))),
+  end: Math.max(...all.map((p) => Date.parse(p.end))) + 1000,
+};
+
 // Endereços que o prerender grava, além da home.
 export const routes = Object.entries(pages).map(([path, { seo }]) => ({ path, ...seo }));
 
