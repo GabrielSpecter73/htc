@@ -1,0 +1,21 @@
+/* Enfeites da End of the Year (/fim-de-ano). Prefixo `eoy-`: o build junta o CSS das três páginas num arquivo só. */
+
+/* selo "fecha em 31/12" no alto dos cartões de plano */
+.eoy-stamp {
+  position: absolute;
+  z-index: 2;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}

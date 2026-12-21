@@ -1,0 +1,127 @@
+/* Enfeites da página Holiday (cores --hat e --snow vêm de components/promo/promo.css).
+   Prefixo `promo-holiday`/`snow`/`gift`: o build junta o CSS das três páginas num arquivo só. */
+
+.snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow i {
+  position: absolute;
+  top: -8px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--snow);
+  opacity: 0.45;
+  animation: snow-fall linear infinite;
+}
+
+@keyframes snow-fall {
+  to {
+    transform: translate3d(var(--drift), max(110vh, 1100px), 0);
+  }
+}
+
+@media (max-width: 860px) {
+  .snow i:nth-child(n + 13) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}
+
+/* neve acumulada no alto dos cartões de plano */
+.snowcap {
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  left: 18px;
+  width: calc(100% - 36px);
+  height: 22px;
+  fill: var(--snow);
+  pointer-events: none;
+}
+
+/* presentes: caixas escuras com fita amarela, uma amarela com fita preta */
+.gifts {
+  display: block;
+  width: 160px;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.promo-gifts-emblem {
+  width: 68px;
+}
+
+.gift__box,
+.gift__lid {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+}
+
+.gift__ribbon,
+.gift__bow {
+  fill: var(--accent);
+}
+
+.gift--accent .gift__box,
+.gift--accent .gift__lid {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.gift--accent .gift__ribbon,
+.gift--accent .gift__bow {
+  fill: var(--bg);
+}
+
+/* varal de luzes (variação do topo) */
+.garland {
+  position: absolute;
+  top: 74px;
+  left: 0;
+  width: 100%;
+  height: 130px;
+  overflow: visible;
+}
+
+.garland__wire {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.garland__cap {
+  fill: #3a3a3a;
+}
+
+.garland__bulb {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .garland__bulb {
+    animation: garland-twinkle 2.3s ease-in-out infinite;
+  }
+}
+
+@keyframes garland-twinkle {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
