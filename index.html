@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Tema de fim de ano pela data, antes da primeira pintura (mesmas datas de components/Festa.tsx) -->
+    <script>(function(){var t=Date.now();document.documentElement.dataset.festa=t<Date.parse('2026-12-28T05:00:00-03:00')?'natal':t<Date.parse('2027-01-05T05:00:00-03:00')?'anonovo':'nenhuma'})()</script>
     <title>High Ticket Clube | 30 Dias Grátis GoHighLevel</title>
     <meta name="description" content="O High Ticket Clube dá acesso gratuito de 30 dias ao GoHighLevel (GHL), com comunidade, suporte e snapshots prontos para agências e donos de negócio de alto ticket.">
     <link rel="canonical" href="https://htclube.com/">
@@ -67,6 +69,8 @@
 // No clique:
 //  - link de afiliado do GHL (gohighlevel.com/high-ticket-clube*): leva tudo, e o fp_sid vira o código da peça
 //    (fp_sid da visita, senão utm_content, senão "homehtc") pro FirstPromoter mostrar de qual vídeo/anúncio veio;
+//  - links de promoção (fp_sid holiday26, eoy26, newyear27): o fp_sid NÃO muda; entram os UTMs da visita
+//    (se não houver, ficam os do próprio link) e os ids de clique; fp_sid da visita sem utm_content vira utm_content;
 //  - páginas do HTC no GHL (lp.htclube.com, agenda): levam os UTMs e os ids de clique.
 // Visita sem nada: utm_source=htclube, utm_medium=site, utm_campaign=home, utm_content=homehtc.
 (function () {
@@ -98,9 +102,17 @@
   var dados = temUtm ? salvo : Object.assign({}, PADRAO, salvo);
   var codigo = salvo.fp_sid || salvo.utm_content || "homehtc";
 
+  // fp_sid das promoções de fim de ano (components/Festa.tsx): um link que já vem com ele não é trocado
+  var PROMO = /^(holiday|eoy|newyear)\d{2}$/;
+  function fpPromo(url) {
+    var sid = url.searchParams.get("fp_sid");
+    return sid && PROMO.test(sid) ? sid : null;
+  }
   function ghl(url) {
-    return (url.hostname === "gohighlevel.com" || url.hostname === "www.gohighlevel.com") &&
-      url.pathname.indexOf("/high-ticket-clube") === 0;
+    var site = url.hostname === "gohighlevel.com" || url.hostname === "www.gohighlevel.com";
+    if (site && url.pathname.indexOf("/high-ticket-clube") === 0) return true;
+    // links de oferta e upgrade em gohighlevel.com ou app.gohighlevel.com com o nosso fp_ref
+    return (site || url.hostname === "app.gohighlevel.com") && url.searchParams.get("fp_ref") === "high-ticket-clube54";
   }
   function paginaHtc(url) {
     return url.hostname === "lp.htclube.com" ||
@@ -112,10 +124,15 @@
     try { url = new URL(link.href, window.location.href); } catch (e) { return; }
     var afiliado = ghl(url);
     if (!afiliado && !paginaHtc(url)) return;
+    var promo = afiliado ? fpPromo(url) : null;
+    var origem = promo ? salvo : dados;
+    if (promo && temUtm) UTMS.forEach(function (k) { url.searchParams.delete(k); });
     UTMS.concat(CLIQUES).forEach(function (k) {
-      if (dados[k]) url.searchParams.set(k, dados[k]);
+      if (origem[k]) url.searchParams.set(k, origem[k]);
     });
-    if (afiliado) url.searchParams.set("fp_sid", codigo);
+    // nos links de promoção o fp_sid é o dela: o código que veio na visita segue no utm_content
+    if (promo && salvo.fp_sid && !salvo.utm_content) url.searchParams.set("utm_content", salvo.fp_sid);
+    if (afiliado && !promo) url.searchParams.set("fp_sid", codigo);
     if (link.href !== url.toString()) link.href = url.toString();
   }
   function todos() {
@@ -138,7 +155,9 @@
       if (!a || !window.fbq) return;
       var url;
       try { url = new URL(a.href, window.location.href); } catch (er) { return; }
-      if (ghl(url)) fbq("track", "InitiateCheckout", { content_name: "trial-30d-ghl", codigo: codigo });
+      if (!ghl(url)) return;
+      var promo = fpPromo(url);
+      fbq("track", "InitiateCheckout", { content_name: promo ? "promo-ghl" : "trial-30d-ghl", codigo: promo || codigo });
     }, true);
   });
 })();

@@ -1,0 +1,202 @@
+/* Natal e Ano Novo na home (components/Festa.tsx) */
+
+/* o HTML publicado já vem com o Natal: fora da data, o script do <head> esconde antes da primeira pintura */
+html[data-festa]:not([data-festa='natal']) :is(.natal-hat, .natal-snow) {
+  display: none;
+}
+
+.festa-logo {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+
+.natal-hat {
+  position: absolute;
+  z-index: 1;
+  width: 74%;
+  height: auto;
+  top: -27%;
+  right: -17%;
+  overflow: visible;
+  transform: rotate(18deg);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+.natal-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.natal-snow i {
+  position: absolute;
+  top: -8px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #f4f4f4;
+  opacity: 0.45;
+  animation: natal-fall linear infinite;
+}
+
+@keyframes natal-fall {
+  to {
+    transform: translate3d(var(--drift), max(110vh, 1100px), 0);
+  }
+}
+
+@media (max-width: 860px) {
+  .natal-snow i:nth-child(n + 13) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .natal-snow {
+    display: none;
+  }
+}
+
+/* neve acumulada no alto dos cartões de plano */
+.natal-snowcap {
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  left: 18px;
+  width: calc(100% - 36px);
+  height: 22px;
+  fill: #f4f4f4;
+  pointer-events: none;
+}
+
+.festa-plan--hot {
+  border-color: var(--accent);
+  box-shadow: 0 30px 90px -34px var(--accent-glow);
+}
+
+/* o pop-up para mais perto do título, com os três cartões inteiros na tela */
+.festa-plans {
+  scroll-margin-top: -100px;
+}
+
+@media (max-width: 860px) {
+  .festa-plans {
+    scroll-margin-top: -40px;
+  }
+}
+
+/* ---------- Ano Novo ---------- */
+
+.anonovo-hat {
+  position: absolute;
+  z-index: 1;
+  width: 56%;
+  height: auto;
+  top: -36%;
+  right: -9%;
+  overflow: visible;
+  transform: rotate(24deg);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+.anonovo-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.anonovo-burst {
+  position: absolute;
+  translate: -50% -50%;
+  overflow: visible;
+  opacity: 0.3;
+  animation: anonovo-bloom 7.5s var(--ease) infinite;
+}
+
+/* ciclo lento, bem abaixo de 3 flashes por segundo */
+@keyframes anonovo-bloom {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.76);
+  }
+  38% {
+    opacity: 0.6;
+    transform: scale(1.06) rotate(12deg);
+  }
+  65% {
+    opacity: 0.28;
+    transform: scale(1.14) rotate(18deg);
+  }
+}
+
+.anonovo-sky i {
+  position: absolute;
+  bottom: -14px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f4f4f4, var(--accent) 70%);
+  opacity: 0;
+  animation: anonovo-rise linear infinite;
+}
+
+@keyframes anonovo-rise {
+  15%,
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), -760px, 0);
+  }
+}
+
+@media (max-width: 860px) {
+  .anonovo-burst {
+    scale: 0.65;
+  }
+  .anonovo-sky i:nth-of-type(n + 13) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anonovo-burst {
+    animation: none;
+  }
+  .anonovo-sky i {
+    display: none;
+  }
+}
+
+.anonovo-spark {
+  position: absolute;
+  inset: -8px 0 auto;
+  height: 16px;
+  display: flex;
+  justify-content: center;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.anonovo-spark::before {
+  content: '';
+  position: absolute;
+  inset: 7px 16% auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+}
+
+.anonovo-spark svg {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+}

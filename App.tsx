@@ -40,8 +40,9 @@ import {
   Plus
 } from 'lucide-react';
 import { Button } from './components/Button';
+import { FestaHat, FestaPlans, FestaPopupContent, FestaSky, useFesta, useFestaPopup } from './components/Festa';
+import type { FestaId } from './components/Festa';
 import { Reveal } from './components/Reveal';
-import { Rings } from './components/Rings';
 import { Beams } from './fx/Beams';
 import { BlurText } from './fx/BlurText';
 import { ScrollProgress } from './fx/ScrollProgress';
@@ -118,7 +119,7 @@ const Navbar = () => {
   );
 };
 
-const Hero = ({ onOpenGHLModal }: { onOpenGHLModal: () => void }) => {
+const Hero = ({ onOpenGHLModal, festa }: { onOpenGHLModal: () => void; festa: FestaId | null }) => {
   const mx = useMotionValue(720);
   const my = useMotionValue(260);
   const sx = useSpring(mx, { stiffness: 80, damping: 20 });
@@ -137,8 +138,8 @@ const Hero = ({ onOpenGHLModal }: { onOpenGHLModal: () => void }) => {
       <div className="absolute inset-0 pointer-events-none hero-fade-bottom" aria-hidden="true">
         <div className="dot-grid hero-grid" />
         <Beams />
-        <Rings className="left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 !w-[min(760px,130vw)]" />
         <motion.div className="absolute inset-0" style={{ background: spotlight }} />
+        {festa && <FestaSky festa={festa} />}
       </div>
 
       <div className="wrap relative !max-w-6xl">
@@ -148,7 +149,10 @@ const Hero = ({ onOpenGHLModal }: { onOpenGHLModal: () => void }) => {
           <div className="flex items-center gap-6 md:gap-9">
             <img src="/img/logo-htc.webp" alt="Logo HTC" width={112} height={112} className="logo hero-logo" />
             <div className="h-12 w-px bg-line-strong rotate-[20deg]" />
-            <img src={GHL_LOGO} alt="Logo GHL" width={112} height={112} className="logo hero-logo" />
+            <span className="festa-logo">
+              <img src={GHL_LOGO} alt="Logo GHL" width={112} height={112} className="logo hero-logo" />
+              {festa && <FestaHat festa={festa} />}
+            </span>
           </div>
 
           <div className="float mt-8 inline-flex items-center gap-3 rounded-full border border-line-strong bg-white/[0.03] px-4 py-2">
@@ -1047,6 +1051,17 @@ export default function App() {
   const [muralOpen, setMuralOpen] = useState(false);
   const [ghlModalOpen, setGhlModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const festa = useFesta();
+  const { due: festaDue, close: closeFesta } = useFestaPopup(festa);
+  // se outro pop-up estiver aberto, o da festa espera ele fechar
+  const festaOpen = festaDue && !muralOpen && !ghlModalOpen && selectedImage === null;
+
+  useEffect(() => {
+    if (!festaOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeFesta();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [festaOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1079,7 +1094,8 @@ export default function App() {
 
         <Navbar />
         <main>
-          <Hero onOpenGHLModal={() => setGhlModalOpen(true)} />
+          <Hero onOpenGHLModal={() => setGhlModalOpen(true)} festa={festa} />
+          {festa && <FestaPlans key={festa} festa={festa} />}
           <CrmSection />
           <AssetBentoGrid />
           <AuthoritySection />
@@ -1091,6 +1107,11 @@ export default function App() {
           <FAQ />
         </main>
         <Footer />
+
+        {/* Pop-up de Natal ou Ano Novo: 10 s depois da entrada, leva para os planos */}
+        <Modal open={festaOpen} onClose={closeFesta} z="z-[140]" className="max-w-[520px]">
+          {festa && <FestaPopupContent festa={festa} logo={GHL_LOGO} onClose={closeFesta} />}
+        </Modal>
 
         {/* Already have GHL Modal */}
         <GHLAlreadyModal isOpen={ghlModalOpen} onClose={() => setGhlModalOpen(false)} />
