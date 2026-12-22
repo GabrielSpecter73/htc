@@ -10,8 +10,6 @@ export default defineConfig(() => {
         host: '0.0.0.0',
       },
       plugins: [react(), tailwindcss()],
-      // um CSS só: as páginas de promoção já vêm pré-renderizadas e não podem esperar o CSS do seu chunk
-      build: { cssCodeSplit: false },
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),

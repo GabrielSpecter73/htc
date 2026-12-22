@@ -28,7 +28,7 @@ export function Button({ children, variant = 'primary', size = 'md', block = fal
   if (href) {
     const external = href.startsWith('http')
     return (
-      <a href={href} onClick={onClick} className={classes} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <a href={href} className={classes} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {content}
       </a>
     )
