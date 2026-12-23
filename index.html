@@ -73,6 +73,8 @@
 //    (se não houver, ficam os do próprio link) e os ids de clique; fp_sid da visita sem utm_content vira utm_content;
 //  - páginas do HTC no GHL (lp.htclube.com, agenda): levam os UTMs e os ids de clique.
 // Visita sem nada: utm_source=htclube, utm_medium=site, utm_campaign=home, utm_content=homehtc.
+// Visita só com id de clique, sem UTM nem fp_sid (22/12/2026): se já havia uma origem guardada, ela fica e o id
+// entra junto; se não havia, a origem é a da plataforma do clique (SEM_UTM), não a "home".
 (function () {
   var CHAVE = "htc_rastreio";
   var VALIDADE = 30 * 24 * 60 * 60 * 1000;
@@ -80,6 +82,14 @@
   var CLIQUES = ["fbclid", "gclid", "gbraid", "wbraid", "ttclid", "msclkid", "li_fat_id"];
   var TODOS = UTMS.concat(CLIQUES, ["fp_sid"]);
   var PADRAO = { utm_source: "htclube", utm_medium: "site", utm_campaign: "home", utm_content: "homehtc" };
+  // [ids, utm_source, utm_medium]. fbclid também vem em post orgânico, por isso não é "paid".
+  var SEM_UTM = [
+    [["gclid", "gbraid", "wbraid"], "google", "paid"],
+    [["ttclid"], "tiktok", "paid"],
+    [["msclkid"], "bing", "paid"],
+    [["li_fat_id"], "linkedin", "paid"],
+    [["fbclid"], "meta", "indefinido"]
+  ];
 
   var entrada = new URLSearchParams(window.location.search);
   var visita = {};
@@ -89,18 +99,27 @@
   });
 
   var salvo = {};
+  try {
+    var s = JSON.parse(localStorage.getItem(CHAVE) || "null");
+    if (s && s.p && Date.now() - s.t < VALIDADE) salvo = s.p;
+  } catch (e) {}
   if (Object.keys(visita).length) {
-    salvo = visita;
-    try { localStorage.setItem(CHAVE, JSON.stringify({ t: Date.now(), p: visita })); } catch (e) {}
-  } else {
-    try {
-      var s = JSON.parse(localStorage.getItem(CHAVE) || "null");
-      if (s && s.p && Date.now() - s.t < VALIDADE) salvo = s.p;
-    } catch (e) {}
+    // link marcado (UTM ou fp_sid) troca tudo, como sempre; só id de clique não apaga a origem guardada
+    var marcada = visita.fp_sid || UTMS.some(function (k) { return visita[k]; });
+    salvo = marcada ? visita : Object.assign({}, salvo, visita);
+    try { localStorage.setItem(CHAVE, JSON.stringify({ t: Date.now(), p: salvo })); } catch (e) {}
   }
   var temUtm = UTMS.some(function (k) { return salvo[k]; });
-  var dados = temUtm ? salvo : Object.assign({}, PADRAO, salvo);
-  var codigo = salvo.fp_sid || salvo.utm_content || "homehtc";
+  var padrao = PADRAO;
+  if (!temUtm && !salvo.fp_sid) {
+    SEM_UTM.some(function (r) {
+      if (!r[0].some(function (k) { return salvo[k]; })) return false;
+      padrao = { utm_source: r[1], utm_medium: r[2], utm_campaign: "sem-utm", utm_content: r[1] + "-sem-utm" };
+      return true;
+    });
+  }
+  var dados = temUtm ? salvo : Object.assign({}, padrao, salvo);
+  var codigo = salvo.fp_sid || salvo.utm_content || padrao.utm_content;
 
   // fp_sid das promoções de fim de ano (components/Festa.tsx): um link que já vem com ele não é trocado
   var PROMO = /^(holiday|eoy|newyear)\d{2}$/;
