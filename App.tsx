@@ -762,7 +762,9 @@ const Footer = () => (
       <div className="text-[0.62rem] text-[#7c7c7c] font-semibold uppercase tracking-[0.3em] leading-relaxed">
         © 2026 HIGH TICKET CLUBE. TODOS OS DIREITOS RESERVADOS.
       </div>
-      <div className="flex gap-8 text-[0.62rem] text-[#7c7c7c] font-semibold uppercase tracking-[0.2em]">
+      <div className="flex flex-wrap justify-center gap-x-8 gap-y-4 text-[0.62rem] text-[#7c7c7c] font-semibold uppercase tracking-[0.2em]">
+        <a href="https://blog.htclube.com/" target="_blank" rel="noopener" className="hover:text-accent transition-colors">Blog de GoHighLevel</a>
+        <a href="https://highgolevelbrasil.com/" target="_blank" rel="noopener" className="hover:text-accent transition-colors">HighLevel Brasil</a>
         <a href="#" className="hover:text-accent transition-colors">Termos de Uso</a>
         <a href="#" className="hover:text-accent transition-colors">Privacidade</a>
       </div>
