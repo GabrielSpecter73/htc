@@ -69,7 +69,8 @@
 // No clique:
 //  - link de afiliado do GHL (gohighlevel.com/high-ticket-clube*): leva tudo, e o fp_sid vira o código da peça
 //    (fp_sid da visita, senão utm_content, senão "homehtc") pro FirstPromoter mostrar de qual vídeo/anúncio veio;
-//  - links de promoção (fp_sid holiday26, eoy26, newyear27): o fp_sid NÃO muda; entram os UTMs da visita
+//  - links de promoção (fp_sid holiday26, eoy26, newyear27): o fp_sid vira o código da peça se a visita
+//    trouxe um (fp_sid ou utm_content), senão fica o da promoção; entram os UTMs da visita
 //    (se não houver, ficam os do próprio link) e os ids de clique; fp_sid da visita sem utm_content vira utm_content;
 //  - páginas do HTC no GHL (lp.htclube.com, agenda): levam os UTMs e os ids de clique.
 // Visita sem nada: utm_source=htclube, utm_medium=site, utm_campaign=home, utm_content=homehtc.
@@ -123,9 +124,11 @@
 
   // fp_sid das promoções de fim de ano (components/Festa.tsx): um link que já vem com ele não é trocado
   var PROMO = /^(holiday|eoy|newyear)\d{2}$/;
+  // depois da troca pelo código da visita, a promoção é reconhecida pela página
+  var PROMO_PAGINA = { "/holiday-promo-2026": "holiday26", "/hello-2027": "newyear27" };
   function fpPromo(url) {
     var sid = url.searchParams.get("fp_sid");
-    return sid && PROMO.test(sid) ? sid : null;
+    return sid && PROMO.test(sid) ? sid : PROMO_PAGINA[url.pathname] || null;
   }
   function ghl(url) {
     var site = url.hostname === "gohighlevel.com" || url.hostname === "www.gohighlevel.com";
@@ -152,6 +155,8 @@
     // nos links de promoção o fp_sid é o dela: o código que veio na visita segue no utm_content
     if (promo && salvo.fp_sid && !salvo.utm_content) url.searchParams.set("utm_content", salvo.fp_sid);
     if (afiliado && !promo) url.searchParams.set("fp_sid", codigo);
+    // promoção: com código na visita vai o código; sem código fica o fp_sid dela
+    if (promo && (salvo.fp_sid || salvo.utm_content)) url.searchParams.set("fp_sid", codigo);
     if (link.href !== url.toString()) link.href = url.toString();
   }
   function todos() {
